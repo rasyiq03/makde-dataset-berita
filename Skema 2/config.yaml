@@ -1,0 +1,46 @@
+# ===========================================================================
+# Skema 2 - Konfigurasi Async Sentiment Pipeline
+# ===========================================================================
+
+input:
+  csv_path: "sample_data.csv"
+  encoding: "utf-8"
+
+output:
+  enriched_csv: "dataset_enriched.csv"
+  statistics_report: "statistics_report.txt"
+
+database:
+  path: "progress.db"
+
+logging:
+  error_log: "error_log.jsonl"
+
+api:
+  model: "gemini-1.5-flash"
+  endpoint: "https://generativelanguage.googleapis.com/v1beta/models"
+  request_timeout_seconds: 60
+  # Free-tier gemini-1.5-flash ≈ 15 RPM. Sesuaikan jika pakai paid tier.
+  rpm_limit_per_key: 15
+  rpm_safe_threshold: 0.8     # rotasi awal pada 80% RPM
+  cooldown_seconds: 60        # cooldown saat 429 / quota exceeded
+
+processing:
+  concurrency: 10             # asyncio.Semaphore size
+  batch_size: 100             # baris per iterasi batch
+  jitter_min_seconds: 1.0
+  jitter_max_seconds: 3.0
+  summary_every_n_rows: 500
+
+retry:
+  same_key_max_attempts: 2
+  same_key_delay_seconds: 2
+  rotate_key_max_attempts: 2
+  rotate_key_delay_seconds: 2
+
+prompt:
+  system_instruction: |
+    Anda adalah analis sentimen berita keuangan profesional yang fokus pada
+    dampak berita terhadap pergerakan harga saham emiten Indonesia (IDX).
+    Tugas Anda menilai apakah sebuah berita berdampak Positif, Negatif, atau
+    Netral terhadap saham ticker yang disebut.

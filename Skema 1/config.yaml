@@ -1,0 +1,39 @@
+# ============================================================================
+# KONFIGURASI DATA PIPELINE BATCH GEMINI
+# ============================================================================
+
+# FILE INPUT/OUTPUT
+files:
+  input_csv: "data_berita.csv"
+  output_csv: "dataset_enriched.csv"
+  progress_file: "progress.json"
+  pipeline_log: "pipeline.log"
+  failed_log: "failed_batches.log"
+  batches_dir: "batches"  # Directory untuk menyimpan file .jsonl
+
+# BATCH CONFIGURATION
+batch:
+  max_requests_per_file: 50000  # Max requests per .jsonl file
+  polling_interval_seconds: 60  # Interval polling status job
+  max_retries: 3  # Max retry attempts untuk failed jobs
+  retry_delays: [30, 60, 120]  # Exponential backoff delays (detik)
+
+# API CONFIGURATION
+api:
+  model: "gemini-1.5-flash"  # Model untuk batch processing
+
+# FALLBACK CONFIGURATION
+fallback:
+  min_content_length: 100  # Minimum karakter untuk URL content
+  use_csv_fallback: true   # Gunakan judul+deskripsi jika URL gagal
+
+# LOGGING
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "[%(asctime)s][%(levelname)s] %(message)s"
+  date_format: "%Y-%m-%d %H:%M:%S"
+
+# HTTP CONFIGURATION
+http:
+  timeout: 10  # Timeout untuk request ke URL (detik)
+  max_retries_url: 2  # Retry untuk failed URL fetch

@@ -1,0 +1,73 @@
+# Environment & Python
+.env
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Generated files
+*.log
+progress.json
+failed_batches.log
+batches/
+dataset_enriched.csv
+*.tmp
+
+# Gemini API related
+.gemini_cache/
+batch_*.jsonl
+results_*.jsonl
+
+# CSV temporary files
+*.csv.bak
+*.csv.tmp
+
+# Test files
+test_*.py
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS specific
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride

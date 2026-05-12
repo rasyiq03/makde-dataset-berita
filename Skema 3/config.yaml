@@ -1,0 +1,67 @@
+# ===========================================================================
+# Skema 3 — Grok Sentiment Pipeline (Single-Key, Budget-Aware)
+# ===========================================================================
+
+input:
+  csv_path: "sample_data.csv"
+  encoding: "utf-8"
+
+output:
+  enriched_csv: "dataset_enriched.csv"
+  final_report: "final_report.txt"
+
+database:
+  path: "progress.db"
+
+logging:
+  monitoring_log: "monitoring_log.jsonl"
+  budget_state: "budget_tracker.json"
+
+api:
+  endpoint: "https://api.x.ai/v1/chat/completions"
+  model: "grok-3-mini-fast"
+  request_timeout_seconds: 30
+  # Harga grok-3-mini-fast (USD per 1 juta token). Sesuaikan dengan halaman
+  # pricing terbaru di docs.x.ai jika berubah.
+  price_per_million_input_usd: 0.60
+  price_per_million_output_usd: 4.00
+
+budget:
+  total_credit_usd: 150.00
+  warning_threshold_usd: 7.00   # estimasi $7 untuk 100k berita = peringatan dini
+  hard_limit_usd: 140.00        # stop & minta konfirmasi user
+  persist_every_n_requests: 100 # flush budget_tracker.json setiap N request
+
+prompt:
+  max_input_tokens: 800         # batas token konten yang dikirim
+  chars_per_token: 4            # estimasi kasar: 1 token ≈ 4 karakter
+  system_prompt: |
+    Kamu adalah analis keuangan. Analisis dampak berita terhadap saham emiten
+    yang disebutkan. Jawab HANYA dalam format JSON tanpa penjelasan tambahan.
+
+processing:
+  concurrency: 20
+  batch_size: 200
+  inter_batch_delay_seconds: 0.5
+  summary_every_n_rows: 1000
+
+retry:
+  rate_limit_429:
+    max_attempts: 5
+    base_delay_seconds: 5       # exponential: 5, 10, 20, 40, 80
+  server_error_5xx:
+    max_attempts: 3
+    delay_seconds: 10
+  bad_request_400:
+    max_attempts: 2             # pangkas 50% lalu coba ulang
+    shrink_factor: 0.5
+  connection_error:
+    max_attempts: 3
+    delay_seconds: 5
+  fallback_circuit_breaker:
+    consecutive_failure_limit: 3
+    pause_seconds: 300          # 5 menit
+
+currency:
+  # Untuk konversi laporan akhir USD → IDR.
+  usd_to_idr: 16200
